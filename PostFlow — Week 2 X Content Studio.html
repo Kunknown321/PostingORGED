@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PostFlow — Week 2 X Content Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F3F3EE;
+      --surface: #FFFFFF;
+      --surface-soft: #ECEEE9;
+      --ink: #141512;
+      --ink-muted: #5C6158;
+      --teal: #1A5649;
+      --teal-dark: #134137;
+      --mint: #CDE9DC;
+      --mint-soft: #E5F4ED;
+      --lime: #E2FB63;
+      --lime-soft: #F3FCCA;
+      --amber: #F7B733;
+      --amber-soft: #FFF1CC;
+      --lavender: #E8E0F8;
+      --lavender-ink: #473676;
+      --blush: #FCE6E2;
+      --blush-ink: #B43222;
+      --outline: rgba(20, 21, 18, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-dm { font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    /* Hide scrollbars cleanly for horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Material 3 Expressive Cards */
+    .m3-card {
+      background: var(--surface);
+      border-radius: 28px;
+      border: 1px solid var(--outline);
+      box-shadow: 0 2px 10px rgba(20, 21, 18, 0.03);
+      transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s ease;
+    }
+    .m3-card:active { transform: scale(0.992); }
+
+    /* Material 3 Expressive Switch (matching reference image_0a3810) */
+    .m3-switch {
+      position: relative;
+      width: 52px;
+      height: 32px;
+      border-radius: 999px;
+      background: #E2E7E3;
+      border: 2px solid #757E78;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+    }
+    .m3-switch[aria-checked="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+    .m3-switch-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateX(0);
+      transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.15s ease;
+      color: #555D57;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+    }
+    .m3-switch[aria-checked="true"] .m3-switch-thumb {
+      transform: translateX(20px);
+      color: var(--teal);
+    }
+
+    /* Floating Bottom Pill Nav (matching reference image_0a3810) */
+    .floating-nav-wrap {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+    }
+    .floating-nav {
+      background: var(--mint);
+      border: 1px solid rgba(26, 86, 73, 0.12);
+      border-radius: 999px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 12px 32px rgba(20, 48, 40, 0.16), 0 2px 6px rgba(20, 48, 40, 0.08);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1B4D41;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+      white-space: nowrap;
+    }
+    .nav-pill svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-pill span.label { display: none; }
+    .nav-pill.active {
+      background: var(--teal);
+      color: #FFFFFF;
+      padding: 10px 16px;
+    }
+    .nav-pill.active span.label { display: inline; }
+    @media (min-width: 640px) {
+      .nav-pill span.label { display: inline; }
+    }
+
+    .fab-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: var(--ink);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(247, 183, 51, 0.35), 0 2px 6px rgba(0,0,0,0.08);
+      transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.18s ease;
+      flex-shrink: 0;
+    }
+    .fab-btn:hover { background: #F0AC1E; }
+    .fab-btn:active { transform: scale(0.94); }
+
+    /* Modal / Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 21, 18, 0.42);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-panel {
+      background: var(--bg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 92dvh;
+      border-radius: 32px 32px 0 0;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(36px);
+      transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+    @media (min-width: 768px) {
+      .sheet-backdrop { align-items: center; padding: 24px; }
+      .sheet-panel { border-radius: 32px; max-height: 88dvh; }
+    }
+
+    /* Toast */
+    .toast-bar {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Vertical pill bar chart (reference image_0a3829) */
+    .pill-bar-track {
+      width: 100%;
+      height: 170px;
+      background: #EFEFE9;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+    .pill-bar-fill {
+      width: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: 36px;
+    }
+
+    /* Subtle enter transition for views */
+    .view-enter { animation: viewFade 0.24s cubic-bezier(0.2, 0, 0, 1); }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Touch-friendly chips */
+    .filter-chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--outline);
+      background: #FFFFFF;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .filter-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .filter-chip.lime.active {
+      background: var(--lime);
+      color: var(--ink);
+      border-color: var(--lime);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-28">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-5 sm:pt-7">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between gap-3 mb-5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 mb-0.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-black/5 px-2.5 py-1 text-[11px] font-semibold text-[#1A5649]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1A5649]"></span>
+            Week 2 · Volume Mode
+          </span>
+          <span class="font-mono-dm text-[11px] text-[#5C6158]">Dec 14–20</span>
+        </div>
+        <h1 id="headerTitle" class="text-[26px] sm:text-[32px] font-extrabold tracking-tight leading-tight text-[#141512]">
+          PostFlow Studio
+        </h1>
+      </div>
+
+      <button id="openHandleBtn" type="button" class="flex items-center gap-2 rounded-full bg-white border border-black/5 pl-3 pr-2 py-1.5 shadow-sm hover:bg-[#FAFBF8] transition cursor-pointer shrink-0" title="Set your X handle for all prompts">
+        <span id="handleChipText" class="font-mono-dm text-xs font-medium text-[#141512] max-w-[110px] truncate">@yourhandle</span>
+        <span class="w-8 h-8 rounded-full bg-[#E2FB63] flex items-center justify-center text-[#141512]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+      </button>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="appRoot"></main>
+  </div>
+
+  <!-- Floating Bottom Pill Navigation Bar (inspired by ref image_0a3810 & image_0a3829) -->
+  <div class="floating-nav-wrap">
+    <nav class="floating-nav" aria-label="Primary navigation">
+      <button class="nav-pill active" data-tab="today" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="label">Today</span>
+      </button>
+      <button class="nav-pill" data-tab="calendar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <span class="label">Calendar</span>
+      </button>
+      <button class="nav-pill" data-tab="prompts" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <span class="label">Prompts</span>
+      </button>
+      <button class="nav-pill" data-tab="insights" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+        <span class="label">Insights</span>
+      </button>
+    </nav>
+    <button id="fabAddPost" class="fab-btn" type="button" aria-label="Add new post" title="Add custom post">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+    </button>
+  </div>
+
+  <!-- Detail / Edit Bottom Sheet -->
+  <div id="detailModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Post details">
+    <div class="sheet-panel">
+      <div class="flex items-center justify-between px-5 pt-4 pb-3 border-b border-black/5 bg-white">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="modalSlotBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold"></span>
+          <span id="modalDateBadge" class="font-mono-dm text-xs text-[#5C6158]"></span>
+        </div>
+        <button id="closeDetailModal" type="button" class="w-9 h-9 rounded-full bg-[#F3F3EE] flex items-center justify-center text-[#141512] hover:bg-[#E7E9E2] cursor-pointer" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="detailModalBody" class="overflow-y-auto p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Add Custom Post Sheet -->
+  <div id="addModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Create custom post">
+    <div class="sheet-panel">
+      <div class="flex items-center justify-between px-5 pt-4 pb-3 border-b border-black/5 bg-white">
+        <h2 class="text-lg font-extrabold text-[#141512]">Schedule New Post</h2>
+        <button id="closeAddModal" type="button" class="w-9 h-9 rounded-full bg-[#F3F3EE] flex items-center justify-center text-[#141512] cursor-pointer" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="addPostForm" class="overflow-y-auto p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#5C6158] mb-1.5">Date</label>
+            <input id="newDate" type="date" required value="2026-12-14" class="w-full rounded-2xl bg-white border border-black/10 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1A5649]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#5C6158] mb-1.5">Time Slot</label>
+            <select id="newSlot" class="w-full rounded-2xl bg-white border border-black/10 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1A5649]">
+              <option value="A">Morning · 09:00</option>
+              <option value="B">Midday · 13:30</option>
+              <option value="C">Evening · 19:00</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#5C6158] mb-1.5">Template</label>
+            <select id="newTemplate" class="w-full rounded-2xl bg-white border border-black/10 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1A5649]">
+              <option>T1 Pattern Report</option>
+              <option>T2 Belief Defense</option>
+              <option>T3 Crowd-Thins</option>
+              <option>T4 Cost-Math</option>
+              <option>T5 Triad Taxonomy</option>
+              <option>T6 Cheap-Thing Inversion</option>
+              <option>T7 Permission Slip</option>
+              <option>T8 Win-Trap Arc</option>
+              <option>T9 Compression Claim</option>
+              <option>T10 Practical Stack</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#5C6158] mb-1.5">Emotion Dial</label>
+            <select id="newEmotion" class="w-full rounded-2xl bg-white border border-black/10 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1A5649]">
+              <option value="Awe">Awe</option>
+              <option value="Anxiety">Anxiety</option>
+              <option value="Defiance">Defiance</option>
+              <option value="Amusement">Amusement</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5C6158] mb-1.5">Short Title</label>
+          <input id="newTitle" type="text" required placeholder="e.g., Why shipping beats researching" class="w-full rounded-2xl bg-white border border-black/10 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1A5649]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5C6158] mb-1.5">X Post Copy (aim for 20–70 words)</label>
+          <textarea id="newCaption" rows="4" required placeholder="Write the 5-beat post here..." class="w-full rounded-2xl bg-white border border-black/10 px-3.5 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1A5649]"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5C6158] mb-1.5">Image Generation Prompt (optional)</label>
+          <textarea id="newPrompt" rows="3" placeholder="Use @yourhandle to auto-insert your saved handle..." class="w-full rounded-2xl bg-white border border-black/10 px-3.5 py-2.5 text-xs font-mono-dm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1A5649]"></textarea>
+        </div>
+        <button type="submit" class="w-full rounded-full bg-[#1A5649] hover:bg-[#134137] text-white font-bold py-3.5 text-sm transition cursor-pointer">
+          Add to Calendar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Handle Editor Modal -->
+  <div id="handleModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Edit X handle">
+    <div class="sheet-panel max-w-md">
+      <div class="flex items-center justify-between px-5 pt-4 pb-3 border-b border-black/5 bg-white">
+        <h2 class="text-lg font-extrabold text-[#141512]">Personalize Prompts</h2>
+        <button id="closeHandleModal" type="button" class="w-9 h-9 rounded-full bg-[#F3F3EE] flex items-center justify-center text-[#141512] cursor-pointer" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-[#5C6158] leading-relaxed">
+          Enter your X handle once. Every image generation prompt will replace <span class="font-mono-dm text-[#141512] bg-white px-1.5 py-0.5 rounded">@yourhandle</span> live before you copy.
+        </p>
+        <input id="handleInput" type="text" placeholder="@yourhandle" class="w-full rounded-2xl bg-white border border-black/10 px-4 py-3 font-mono-dm text-sm focus:outline-none focus:ring-2 focus:ring-[#1A5649]" />
+        <button id="saveHandleBtn" type="button" class="w-full rounded-full bg-[#E2FB63] text-[#141512] font-extrabold py-3 text-sm cursor-pointer hover:brightness-95 transition">
+          Save Handle Across All Prompts
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast-bar" role="status" aria-live="polite"></div>
+
+  <script>
+    const INITIAL_POSTS = [
+      // DAY 1 — Mon Dec 14, 2026
+      {
+        id: '1A', day: 1, date: '2026-12-14', slot: 'A', time: '09:00',
+        theme: 'GPT-6.3 Astra & Cost Efficiency',
+        title: 'Bill per finished task',
+        template: 'T6', templateName: 'Cheap-Thing Inversion',
+        emotion: 'Anxiety',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 19 · Receipt Teardown',
+        snag: 'The second receipt never ends',
+        caption: `When intelligence got cheap, task cost became the only benchmark that mattered.
+
+GPT-6.3 Astra hits 67.3% on Terminal-Bench at $4.40 a task. Claude Fable 5.2 hits 65.8% at $49.98.
+
+Same per-token price. Eleven times less money per job.
+
+Stop comparing leaderboard headlines. Start auditing your bill per finished task.`,
+        prompt: `Social-feed poster in a receipt-teardown style, portrait 4:5 (1080x1350). Near-black desk background (#0E0E0E) with a faint vignette and paper-fiber grain. Two thermal-paper receipts shot straight on with soft realistic shadows. LEFT: a short, tidy off-white slip (#F4F1E8), about a quarter of the canvas height, set in monospace (DM Mono): “GPT-6.3 ASTRA” / “TERMINAL-BENCH 4.1” / “SCORE 67.3%” / “COST PER TASK” / bold total “$4.40”. RIGHT: an absurdly long receipt of the same paper that runs off the bottom edge and curls, same layout: “CLAUDE FABLE 5.2” / “TERMINAL-BENCH 4.1” / “SCORE 65.8%” / “COST PER TASK” / bold total “$49.98”, circled with a hand-drawn signal-orange (#FF4A1C) marker loop. Headline top-left in heavy cream grotesque (Bricolage Grotesque ExtraBold, tight tracking), two lines: “Same price per token.” / “11× less per job.” with “11×” on a signal-orange highlight block, dark text. Tiny “@yourhandle” above the headline. Tiny centered mono footer: “OPENAI-REPORTED FIGURES · SAME API PRICE PER TOKEN”. The eye should hit the long receipt first, then the headline. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: 'Scores & costs are OpenAI-reported. Independent Artificial Analysis puts Astra at ~4× lower cost per task ($6.13 vs $26.54) and 1 pt behind Fable (64 vs 65). Prompt labels them “OpenAI-reported.”',
+        swatches: ['#0E0E0E', '#F4F1E8', '#FF4A1C'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '1B', day: 1, date: '2026-12-14', slot: 'B', time: '13:30',
+        theme: 'GPT-6.3 Astra & Cost Efficiency',
+        title: '24 days',
+        template: 'T4', templateName: 'Cost-Math',
+        emotion: 'Awe',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 8 · Giant Numeral',
+        snag: 'What happened in 24 days',
+        caption: `24 days.
+
+That is how fast OpenAI shipped GPT-6.3 Astra after users tore apart 6.2.
+
+Three times more usage limits. 25% faster serving. Native audio and video tokens.
+
+When the biggest labs panic, builders get a 10× upgrade without paying a dollar more.`,
+        prompt: `Bold sports-poster style, portrait 4:5 (1080x1350). Saturated orange background (#F0622A) with subtle paper grain and a thin cream hairline frame inset 40px. A giant extra-bold numeral “24” in cream (#F4EDDC), heavy grotesque, filling about 80% of the canvas width and cropped by the bottom edge. Overlapping it at a slight tilt, a flat-vector calendar card (white, thin ink border) reading “NOV 17”, then a thick arrow, then “DEC 11”. Three round sticker badges with thick white outlines and soft shadows, scattered over the numeral: “3× USAGE” (lime #C6F24E, black text), “25% FASTER” (ink #1E1E1B, cream text), “SAME PRICE” (pink #F4A6C8, black text). Top-left headline in heavy black condensed caps (Anton), two lines: “DAYS BETWEEN” / “GPT-6.2 AND 6.3”. Tiny “@yourhandle” top-right. Bottom-left, one line of small cream monospace: “SAME API PRICE. MORE USAGE. FASTER SERVING.” The giant numeral is the scale shock and the stickers are the snag. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: 'Nov 17 to Dec 11 (24 days), 3× usage, and 25% faster serving all check out. “10×” is OpenAI’s claim on one benchmark; image displays only verified facts.',
+        swatches: ['#F0622A', '#F4EDDC', '#C6F24E', '#F4A6C8'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '1C', day: 1, date: '2026-12-14', slot: 'C', time: '19:00',
+        theme: 'GPT-6.3 Astra & Cost Efficiency',
+        title: 'Contractor, not a religion',
+        template: 'T2', templateName: 'Belief Defense',
+        emotion: 'Defiance',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 2 · Highlight-Block Headline',
+        snag: 'The word “religion”',
+        caption: `Loyalty to one AI model is costing you speed.
+
+Every model is a contractor, not a religion. The moment a competitor ships an 11× cheaper job cost, switching takes one config line.
+
+Pick the model that clears the job today. Marry your workflow, never the lab.`,
+        prompt: `Typographic poster in the style of a bold brand-process carousel slide, portrait 4:5 (1080x1350). Deep aubergine background (#541E3C), flat, no texture. Headline in four tight-leaded lines of ultra-heavy grotesque (Bricolage Grotesque ExtraBold) in warm cream (#FFF3C4), left-aligned at about 120px: “Every model” / “is a contractor,” / “not a” / “religion.” The word “religion.” sits on a flat pink highlight block (#E8A0CC) with the letters in aubergine. A circular stamp badge about 90px across with a thin cream ring sits just right of the headline’s second line, with rotating circular text “MARRY THE WORKFLOW · MARRY THE WORKFLOW ·” and the bold center word “SWITCH”. Below the headline, a full-width dashed cream rule, then two lines of small monospace caps in cream: “SWITCHING TAKES ONE CONFIG LINE >>” / “PICK THE MODEL THAT CLEARS THE JOB TODAY.” Tiny “@yourhandle” top-left. Generous empty space at the bottom. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#541E3C', '#FFF3C4', '#E8A0CC'],
+        status: 'Ready', posted: false, notes: ''
+      },
+
+      // DAY 2 — Tue Dec 15, 2026
+      {
+        id: '2A', day: 2, date: '2026-12-15', slot: 'A', time: '09:00',
+        theme: 'Autonomous AI Businesses (MMM-Bench)',
+        title: 'First place sold nothing',
+        template: 'T1', templateName: 'Pattern Report',
+        emotion: 'Amusement',
+        sourceCreator: '@mayankshahai',
+        ideaLabel: 'Idea 24 · Podium Flip',
+        snag: 'A crown on the zero-sales robot',
+        caption: `A pattern I've noticed in AI hype vs. real revenue:
+
+Three frontier models got $1,000 each to launch 15 real businesses in 77 hours. Zero made a profit.
+
+The model that won first place sold nothing and spent the least.
+
+Making money isn't an intelligence problem. It's a margin problem.`,
+        prompt: `Flat vector podium infographic, portrait 4:5 (1080x1350), warm paper background (#EDE6D8) with light grain, thin ink hairline rules at top and bottom, 64px margins. Headline top-left in ultra-bold grotesque (Bricolage Grotesque ExtraBold), ink #1E1E1B, two lines: “First place” / “sold nothing.” with “nothing” in elegant italic serif (Instrument Serif Italic). Center: a three-step podium of flat blocks with a long diagonal flat shadow. The tallest center block (forest green #2F6B47) carries a gold “1” and a flat round-headed robot icon wearing a small crown, with the label “GPT-6.2 ASTRA · 0 SALES · -$89 AVG”. The left block (second height, terracotta #D4502E) has a robot icon holding coin stacks, label “CLAUDE FABLE 5.2 · 11 SALES · -$203 AVG”. The right block (shortest, cream) has a robot icon, label “GEMINI 4 NEON · -$256 AVG”. Under the podium, one DM Mono caption: “RANKED BY AVERAGE PROFIT PER BUSINESS”. Footer micro caps: “15 BUSINESSES · 77 HOURS · 0 PROFITABLE · ANDON LABS MMM-BENCH”. Tiny “@yourhandle” top-right. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: 'Each model got $1,000 per business × 5 businesses ($5,000 each). Winner lost the least; “spent the least” isn’t supported. Benchmark tested GPT-6.2 Astra. Prompt fixes wording.',
+        swatches: ['#EDE6D8', '#2F6B47', '#D4502E', '#1E1E1B'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '2B', day: 2, date: '2026-12-15', slot: 'B', time: '13:30',
+        theme: 'Autonomous AI Businesses (MMM-Bench)',
+        title: 'Three types of AI agents',
+        template: 'T5', templateName: 'Triad Taxonomy',
+        emotion: 'Defiance',
+        sourceCreator: '@mayankshahai',
+        ideaLabel: 'Idea 17 · Accordion Ticket Triad',
+        snag: 'The empty third ticket',
+        caption: `There are three types of AI agents right now:
+
+The timid one that asks permission 20 times and makes $0.
+The aggressive one that generates 11 of 12 sales while burning cash.
+The disciplined one nobody has built yet.
+
+Whoever builds the third one stops reading benchmarks and starts printing cash.`,
+        prompt: `Clean web-UI design shot, portrait 4:5 (1080x1350), warm light-gray page (#DAD5D0), flat, no browser chrome, no shadows. Headline top-left in bold navy (#0F2330) modern grotesque, two lines: “Three types of” / “AI agents.” Top-right, two small outlined pill buttons: “Now” and “Next”. Center: one wide horizontal accordion of ticket-shaped panels with thin outlines and small semicircular notches between them, like stacked event tickets. LEFT: a narrow collapsed pale strip with rotated bold navy text “THE TIMID ONE” and tiny text “asks permission constantly · $0”. MIDDLE: a wide expanded orange card (#E5772E) titled “THE AGGRESSIVE ONE” with one line “11 of 12 sales. Burns cash.” and a small outlined button “See the bill”. RIGHT: an expanded ticket with a dashed outline and no fill, a large lavender (#C3B3DC) question mark, the words “THE DISCIPLINED ONE” and “Nobody has built it yet.” A small arrow cursor hovers over the dashed ticket. Under the accordion, one navy line: “Build the third one.” Tiny “@yourhandle” bottom-right. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '“Asks permission 20 times” has no source (11 of 12 sales is verified). Image prompt uses “constantly.” Consider swapping caption to match.',
+        swatches: ['#DAD5D0', '#0F2330', '#E5772E', '#C3B3DC'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '2C', day: 2, date: '2026-12-15', slot: 'C', time: '19:00',
+        theme: 'Autonomous AI Businesses (MMM-Bench)',
+        title: 'Mock the losses',
+        template: 'T3', templateName: 'Crowd-Thins',
+        emotion: 'Defiance',
+        sourceCreator: '@mayankshahai',
+        ideaLabel: 'Idea 9 · Landscape and Tiny Caption',
+        snag: 'One tiny figure, one huge sky',
+        caption: `Most founders will laugh because 15 AI businesses lost money in 77 hours.
+
+They missed the actual signal.
+
+Agents already picked niches, built storefronts, bought ads, and closed paying strangers without a human typing a word.
+
+Mock the losses today. Compete with the survivors next year.`,
+        prompt: `Cinematic minimalist poster, portrait 4:5 (1080x1350). A misty tidal-flat landscape at dawn, flat illustration with fine film grain: muted teal-gray sky (#8FA6AE) fading to pale sand (#E6D9C3), a thin winding channel of water reflecting light and leading to a far island silhouette, and a single tiny dark figure walking toward it in the lower third. Huge headline across the upper third in an expressive high-contrast serif (Instrument Serif) in cream (#F6EEDC), two lines: “Mock the” / “losses today.” with “losses” in italic. At the bottom left, one small cream italic caption: “Compete with the survivors next year.” At the top left, one tiny mono line in cream: “15 AI BUSINESSES · 77 HOURS · 0 PROFIT”. Tiny “@yourhandle” bottom-right. The scale contrast between the figure and the sky is the hook. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no identifiable people.`,
+        factFlag: '',
+        swatches: ['#8FA6AE', '#E6D9C3', '#F6EEDC'],
+        status: 'Ready', posted: false, notes: ''
+      },
+
+      // DAY 3 — Wed Dec 16, 2026
+      {
+        id: '3A', day: 3, date: '2026-12-16', slot: 'A', time: '09:00',
+        theme: 'Local Open Weights & Qwen 4',
+        title: '35B total, 3B active',
+        template: 'T4', templateName: 'Cost-Math',
+        emotion: 'Awe',
+        sourceCreator: '@DavidOndrej',
+        ideaLabel: 'Idea 13 · Blueprint Grid',
+        snag: 'Three yellow cells out of thirty-five',
+        caption: `35 billion parameters total. 3 billion active per token.
+
+That is why Alibaba's Qwen 4 runs fast, handles a 1-million-token context, and costs $0.10 per million input tokens.
+
+You don't need a cluster to run serious agent loops anymore.
+
+Heavy intelligence just became a cheap utility.`,
+        prompt: `Architectural blueprint infographic, portrait 4:5 (1080x1350). Deep cobalt background (#1D3FD0) with a fine white 24px grid and a heavier 120px grid, crop marks and registration crosses in the corners. All linework in white and pale blue, solid white fills, and one signal-yellow (#FFD84A) accent. Top-left: a massive extra-bold neo-grotesque “35B” in white with a small mono caption beneath, “PARAMETERS, TOTAL”. Center: a 7×5 matrix of small white outlined squares (35 cells); exactly 3 cells are filled solid yellow, with a dimension line and arrowhead pointing at them labeled “ONLY 3B ACTIVE PER TOKEN”. Right column: three monospace spec lines separated by hairlines: “1M-TOKEN CONTEXT”, “$0.06 / 1M INPUT TOKENS”, “OPEN WEIGHTS”. Bottom-right title block, a boxed table with three cells: “QWEN4-35B-A3B” / “HEAVY INTELLIGENCE, CHEAP UTILITY” / “@yourhandle”. Crisp hairlines, no gradients, no photos, no 3D. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: 'Alibaba lists input at ~$0.06/1M tokens (not $0.10, which is a blended rate on some hosts). Prompt uses $0.06.',
+        swatches: ['#1D3FD0', '#FFFFFF', '#FFD84A'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '3B', day: 3, date: '2026-12-16', slot: 'B', time: '13:30',
+        theme: 'Local Open Weights & Qwen 4',
+        title: 'False refusals are a tax',
+        template: 'T6', templateName: 'Cheap-Thing Inversion',
+        emotion: 'Anxiety',
+        sourceCreator: '@DavidOndrej',
+        ideaLabel: 'Idea 10 · Red-Circle Bauhaus',
+        snag: 'A dashed arc where something was removed',
+        caption: `When frontier models got locked down, false refusals became the hidden tax on real work.
+
+Abliterated models strip the single refusal direction out of the weights. No retraining. No moralizing on harmless prompts.
+
+Open weights give you the steering wheel back. Just remember the crashes are yours too.`,
+        prompt: `Japanese-modernist Bauhaus poster, portrait 4:5 (1080x1350), flat vector with light risograph grain and slight color misregistration, warm off-white paper (#EDE6D8). A huge flat red-orange circle (#D9482B) in the upper left like a rising sun; inside it, a flat black steering wheel icon. Around the circle, a thick dashed black arc with tiny caps text running along its curve: “REFUSAL DIRECTION”. Headline bottom-left in heavy black grotesque caps, three lines: “FALSE REFUSALS” / “ARE A HIDDEN” / “TAX.” with “TAX.” in red-orange. Along the right edge, rotated 90 degrees in a tall condensed sans: “NO RETRAINING. STEERING WHEEL BACK.” Below the headline, one small mono line: “THE CRASHES ARE YOURS TOO.” Tiny “@yourhandle” top-right. Palette only: off-white, red-orange, black, beige. Strong asymmetry, large empty space. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#EDE6D8', '#D9482B', '#141512'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '3C', day: 3, date: '2026-12-16', slot: 'C', time: '19:00',
+        theme: 'Local Open Weights & Qwen 4',
+        title: 'Own the weights',
+        template: 'T7', templateName: 'Permission Slip',
+        emotion: 'Defiance',
+        sourceCreator: '@DavidOndrej',
+        ideaLabel: 'Idea 27 · Permission-Slip Form',
+        snag: 'One unchecked, struck-out box',
+        caption: `Normalize owning the weights your business depends on.
+
+Renting an API is convenient until the provider doubles prices, changes policy, or silently nerfs your model on a Tuesday.
+
+One local setup running 24/7 beats five subscriptions you can't control.`,
+        prompt: `Official-form poster, portrait 4:5 (1080x1350), cream paper (#F1E8D6) with subtle grain and thin ink rules. Top: the headline “Normalize owning the weights.” in heavy grotesque with “owning” in italic serif. Below it, a form block: the title “PERMISSION SLIP” in heavy condensed caps (Anton) with a tiny mono form number “FORM 3C” at the right. A line: “I, the builder, am hereby permitted to:” followed by three checkbox rows with hand-drawn checks: [checked] “Own the weights my business runs on”; [checked] “Run it locally, 24/7”; [unchecked and struck through] “Rent an API I can’t control”. A signature line reading “Signed: the builder” with an ink scribble. A big rotated rubber stamp “GRANTED” in terracotta (#D4502E) with ink-bleed texture partly overlapping the form. Footer in mono caps: “ONE LOCAL SETUP BEATS FIVE SUBSCRIPTIONS YOU CAN’T CONTROL.” Tiny “@yourhandle” top-left. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#F1E8D6', '#D4502E', '#1E1E1B'],
+        status: 'Ready', posted: false, notes: ''
+      },
+
+      // DAY 4 — Thu Dec 17, 2026
+      {
+        id: '4A', day: 4, date: '2026-12-17', slot: 'A', time: '09:00',
+        theme: 'Persistent Agents & End of Prompting',
+        title: 'Stop prompting one task at a time',
+        template: 'T9', templateName: 'Compression Claim',
+        emotion: 'Awe',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 22 · Stopwatch Dial',
+        snag: '20 minutes next to 24 hours',
+        caption: `You can stop prompting AI one task at a time in 20 minutes.
+
+GPT-6.3 Astra's persistent mode runs autonomously on a single request for 24+ hours.
+
+You can't automate your whole company tonight. You can hand off one recurring job with clear rules and stop babysitting the chat box.`,
+        prompt: `Minimal dark data poster, portrait 4:5 (1080x1350), near-black background (#0D0D0D). A giant flat stopwatch dial centered (cream #F4EDDC thick ring, a crown button on top). Two arcs on the ring: a tiny arc at 12 o’clock with the mono label “20 MIN · SET IT UP”, and a huge lime-green (#C6F24E) arc sweeping around almost the whole ring with the label “24 H · IT KEEPS WORKING”. In the dial center, bold white “1 request” with a small “persistent mode” beneath. Headline top-left in white heavy grotesque, two lines: “Stop prompting” / “one task at a time.” with “one task” on a lime highlight block, black text. Bottom-left, small mono: “HAND OFF ONE RECURRING JOB. WRITE THE RULES. STOP BABYSITTING.” Footer micro caps: “GPT-6.3 ASTRA PERSISTENT MODE: UP TO 24 HOURS PER PROBLEM”. Tiny “@yourhandle” top-right. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: 'OpenAI specifies persistent mode runs “up to 24 hours” per problem (not 24+). Prompt uses “up to 24 hours.”',
+        swatches: ['#0D0D0D', '#F4EDDC', '#C6F24E'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '4B', day: 4, date: '2026-12-17', slot: 'B', time: '13:30',
+        theme: 'Persistent Agents & End of Prompting',
+        title: 'The human clipboard',
+        template: 'T1', templateName: 'Pattern Report',
+        emotion: 'Anxiety',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 14 · Cutting-Mat Scrapbook',
+        snag: 'The highlighted word “clipboard”',
+        caption: `A pattern I've noticed in people drowning in AI tools:
+
+Five browser tabs open. Three monthly subscriptions. Four hours spent copying context between Claude, ChatGPT, and Gemini.
+
+You didn't build a workforce. You became an unpaid human clipboard between chatbots.
+
+Give your agents one shared workspace or delete half of them.`,
+        prompt: `Overhead flat-lay scrapbook collage on a green self-healing cutting mat with white grid lines and printed measurement ticks, portrait 4:5 (1080x1350). Paper-cutout stickers with thick white borders and soft realistic drop shadows, strips of translucent masking tape, a yellow highlighter swipe. Organized maximalism, a designer’s desk. Palette: mat green, cream, ink, terracotta, highlighter yellow. Across the top, a cream label slip taped down with a bold black grotesque headline: “You became the clipboard.” with “clipboard” under the yellow highlighter swipe. Left half: five small cream browser-tab stickers fanned out, a torn slip “5 TABS OPEN”, a receipt-style sticker “3 SUBSCRIPTIONS”, and a stopwatch sticker “4 HOURS COPYING CONTEXT”. Right: a wooden clipboard sticker labeled “YOU” with five loose strings running to five cream chat-bubble stickers. Bottom: a torn-paper label reading “Give your agents one shared workspace or delete half of them.” Tiny “@yourhandle” on a tape strip at the top-right corner. Tactile paper texture, sharp focus. Readable at thumbnail size. Spell every word exactly as written. No brand logos, no extra text, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#2F6B47', '#F4EDDC', '#FFD84A', '#D4502E'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '4C', day: 4, date: '2026-12-17', slot: 'C', time: '19:00',
+        theme: 'Persistent Agents & End of Prompting',
+        title: 'Three levels of using AI',
+        template: 'T5', templateName: 'Triad Taxonomy',
+        emotion: 'Awe',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 7 · Framed Poster Triptych',
+        snag: 'Level 3 is taller and starred',
+        caption: `There are three levels of using AI in 2027:
+
+Chatting with it like a search engine.
+Giving it one-off tasks like an intern.
+Assigning it persistent responsibilities like an employee.
+
+Same monthly fee. Completely different output.`,
+        prompt: `Three vintage framed posters in a row on a warm cream wall, portrait 4:5 (1080x1350), each in a thick black rounded frame with a thin cream inner keyline, hanging at slightly different heights. Flat vector illustration, long soft diagonal shadows. Heading above the frames in heavy condensed caps (Anton): “THREE LEVELS OF USING AI IN 2027”. Frame 1 (terracotta #D4502E panel): a flat magnifying glass, title “CHAT”, tiny italic “like a search engine”, small numeral “LEVEL 1”. Frame 2 (forest green #2F6B47 panel): a flat clipboard, title “TASKS”, tiny italic “like an intern”, “LEVEL 2”. Frame 3 (teal #3F7F86 panel), taller than the others with a small gold star at its top corner: a flat ID badge, title “RESPONSIBILITIES”, tiny italic “like an employee”, “LEVEL 3”. Each frame has two tiny lines of justified body-text texture at the bottom, no readable words. Below the frames, one line in small caps: “SAME MONTHLY FEE. COMPLETELY DIFFERENT OUTPUT.” Tiny “@yourhandle” bottom-right. Readable at thumbnail size. Spell every word exactly as written. No extra readable text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#D4502E', '#2F6B47', '#3F7F86', '#EDE6D8'],
+        status: 'Ready', posted: false, notes: ''
+      },
+
+      // DAY 5 — Fri Dec 18, 2026
+      {
+        id: '5A', day: 5, date: '2026-12-18', slot: 'A', time: '09:00',
+        theme: 'Aschenbrenner & Compute/Memory War',
+        title: 'Right on the tech, wrong on the leverage',
+        template: 'T8', templateName: 'Win-Trap Arc',
+        emotion: 'Anxiety',
+        sourceCreator: '@mayankshahai',
+        ideaLabel: 'Idea 26 · Chart Cliff',
+        snag: 'The drop',
+        caption: `The most dangerous moment in any AI boom is right after the biggest gain.
+
+Leopold Aschenbrenner grew a hedge fund nearly 10× by June 2026. Then lost 67% net in July.
+
+His thesis didn't collapse. His leverage did.
+
+Being right on the technology still wipes you out if you mistime the bill.`,
+        prompt: `Dark financial-editorial poster, portrait 4:5 (1080x1350), deep navy background (#0B1220) with a faint 80px grid. One bright cream (#F4EDDC) line chart with a thick stroke and only a thin baseline for an axis: the line climbs in a near-vertical rise from the lower left, peaks in the upper middle, then drops off a cliff almost to the baseline on the right. At the peak, a small cream dot with a mono callout “ASSETS ≈ 10× (JAN–JUN 2026)”. At the bottom of the drop, a red (#FF4A3D) dot with a bold red callout “-67% NET IN JULY”, joined to the peak by a thin dashed vertical line. Headline top-left in white heavy grotesque (Bricolage Grotesque ExtraBold), three lines: “Right on the tech.” / “Wrong on the” / “leverage.” with “leverage.” on a red highlight block, white text. Beneath the chart, one small mono line: “THE THESIS DIDN’T COLLAPSE. THE LEVERAGE DID.” Footer micro caps: “SITUATIONAL AWARENESS LP · INVESTOR LETTER, REPORTED BY REUTERS”. Tiny “@yourhandle” top-right. Flat, crisp, readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '“Nearly 10×” refers to the fund’s assets per its investor letter; 67% net loss in July is widely reported (Reuters, WSJ). Prompt labels it “assets.”',
+        swatches: ['#0B1220', '#F4EDDC', '#FF4A3D'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '5B', day: 5, date: '2026-12-18', slot: 'B', time: '13:30',
+        theme: 'Aschenbrenner & Compute/Memory War',
+        title: 'The 44% gap',
+        template: 'T4', templateName: 'Cost-Math',
+        emotion: 'Awe',
+        sourceCreator: '@mayankshahai',
+        ideaLabel: 'Idea 25 · Gap Bracket Poster',
+        snag: 'The bracket between two bars',
+        caption: `$117 billion a year in compute commitments.
+
+$81 billion in revenue run rate.
+
+That 44% gap is the real AI bubble debate.
+
+Ignore the loud doom tweets. Follow who owns the memory chips, the power lines, and the cash flow when the bill comes due.`,
+        prompt: `Flat editorial bar-comparison poster, portrait 4:5 (1080x1350), cream background (#EFE6D2) with light grain, thin ink hairline rules at top and bottom, 64px margins. Headline top-left in ultra-bold grotesque (Bricolage Grotesque ExtraBold), ink #1E1E1B, two lines: “The real AI bubble debate” / “fits in two bars.” with “two bars.” in italic serif (Instrument Serif Italic). Center: two thick vertical bars standing on a thin baseline, each with a long diagonal flat shadow, heights proportional 117 to 81. LEFT bar, tall, ink (#1E1E1B), with the cream label “$117B / YEAR” on it and “COMPUTE COMMITMENTS” beneath the baseline. RIGHT bar, about 70% of the left height, terracotta (#D4502E), with the cream label “$81B” and “REVENUE RUN RATE” beneath. A thin bracket with small arrowheads spans from the top of the right bar up to the top of the left bar, labeled in bold terracotta “44% GAP”. Footer line in DM Mono caps: “FOLLOW THE MEMORY CHIPS, THE POWER LINES, THE CASH FLOW.” Tiny “@yourhandle” top-right. The bracket is the only element in the accent color. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: 'Double-check $117B/yr before generating: Anthropic filings cite ~$895B total commitments ($69.8B due in 12 months) vs ~$81B October run-rate (~$17B quarterly revenue).',
+        swatches: ['#EFE6D2', '#1E1E1B', '#D4502E'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '5C', day: 5, date: '2026-12-18', slot: 'C', time: '19:00',
+        theme: 'Aschenbrenner & Compute/Memory War',
+        title: 'Two clocks: markets & builders',
+        template: 'T2', templateName: 'Belief Defense',
+        emotion: 'Defiance',
+        sourceCreator: '@mayankshahai',
+        ideaLabel: 'Idea 6 · Serif-Italic Luxury Card',
+        snag: 'Two italic words carrying the contrast',
+        caption: `Most people think the AI market is slowing down because the stocks dropped.
+
+Inside frontier labs, they are pricing 2027 like three years of progress compressed into twelve months.
+
+Markets react to credit and headlines. Builders react to capability. Don't confuse the two.`,
+        prompt: `Luxury editorial card, portrait 4:5 (1080x1350). Deep green background (#14352A). A large ivory (#F4EEDD) rectangle fills about 78% of the canvas, centered, with a thin black hairline inset border. Inside, at the top, tiny spaced caps in Inter: “TWO CLOCKS”. Headline centered in a tight, high-contrast serif (Instrument Serif), black, four lines: “Markets react to” / “credit and headlines.” / “Builders react to” / “capability.” with “credit” and “capability.” in italic. Beneath the headline, a thin vertical hairline splits two small columns: left “MARKETS” with “credit · headlines · sentiment”; right “BUILDERS” with “capability · cost per task · shipped work”. At the bottom center, one small italic line: “Don’t confuse the two.” Tiny “@yourhandle” bottom-right of the card. Quiet, expensive, lots of air. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '“3 years in 12 months” comes from Aschenbrenner’s letter, not directly from frontier labs. Left off the image—hedge or attribute it in the caption.',
+        swatches: ['#14352A', '#F4EEDD', '#141512'],
+        status: 'Ready', posted: false, notes: ''
+      },
+
+      // DAY 6 — Sat Dec 19, 2026
+      {
+        id: '6A', day: 6, date: '2026-12-19', slot: 'A', time: '09:00',
+        theme: 'Multimodal Verification & Taste',
+        title: 'AI used to read the transcript',
+        template: 'T6', templateName: 'Cheap-Thing Inversion',
+        emotion: 'Awe',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 29 · Film-Strip vs Transcript',
+        snag: 'The struck-out transcript',
+        caption: `Transcripts used to be how AI watched video. That era just ended.
+
+Native audio and video models catch tone, timing, and motion that text summaries completely miss.
+
+When execution gets cheap, taste becomes the moat. Now AI can finally see what you built.`,
+        prompt: `Cinematic editorial poster, portrait 4:5 (1080x1350), warm charcoal background (#1B1A18) with fine grain. Headline top-left in cream heavy grotesque (Bricolage Grotesque ExtraBold), two lines: “AI used to read the transcript.” / “Now it watches.” with “watches.” in italic serif (Instrument Serif Italic). Left third: a strip of white paper with monospace text lines (“[00:12] and then she said”, “[00:13] okay so”, “[00:14] it was fine”), crossed out by a thick red (#D1281E) diagonal line, with a mono label above it, “THE TRANSCRIPT ERA”. Right two thirds: a 35mm film strip in warm amber (#F2A33A) with sprocket holes, running diagonally, with five flat-illustrated frames (a waveform, a sun, a waving hand, a clock, a camera-pan arrow) and tiny mono labels under three of them: “TONE”, “TIMING”, “MOTION”. Bottom band: a large cream “$5.11 → $0.26” with a small mono line beneath, “PER ANSWER · HOUR-LONG VIDEO Q&A · OPENAI-REPORTED”. Tiny “@yourhandle” top-right. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: 'Bonus verified stat added to image: OpenAI reports hour-long video Q&A dropped from $5.11 (6.2 Astra) to $0.26 per answer.',
+        swatches: ['#1B1A18', '#F2A33A', '#D1281E'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '6B', day: 6, date: '2026-12-19', slot: 'B', time: '13:30',
+        theme: 'Multimodal Verification & Taste',
+        title: 'Stop grading your own homework',
+        template: 'T10', templateName: 'Practical Stack',
+        emotion: 'Defiance',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 5 · Steel-Tray Still Life',
+        snag: 'The red pencil circle around “rival”',
+        caption: `Stop asking one AI model to grade its own homework.
+
+Four moves that cut hallucinations immediately:
+
+Run one model to build the output.
+Run a rival model to critique the output.
+Give the critic the raw artifact, not a summary.
+Ship only what survives the argument.
+
+Models share blind spots with themselves. Rivals expose them.`,
+        prompt: `Photorealistic studio still life, portrait 4:5 (1080x1350). Matte charcoal background (#262626). Centered, a rounded-rectangle brushed stainless-steel lab tray with soft top-light reflections and faint fingerprints. Clipped to the tray with a silver binder clip, a crisp white portrait card with subtle paper texture and a soft realistic shadow, shot straight on, sharp focus, filling about 60% of the frame. Card typography, centered at the top: a tiny uppercase sans label “FOUR MOVES”; then a tight-leaded high-contrast serif headline in black, three lines: “stop asking one model” / “to grade its own” / “homework” with “its own” in elegant italic. Below, four short numbered lines in a clean sans, left-aligned: “1  Build with one model.” “2  Critique with a rival.” “3  Give the critic the raw artifact.” “4  Ship only what survives.” A hand-drawn red pencil circle around the word “rival”. Tiny footer on the card: “MODELS SHARE BLIND SPOTS WITH THEMSELVES.” Tiny “@yourhandle” on a small strip of masking tape in the tray’s top-right corner. Make all card text perfectly legible. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#262626', '#FFFFFF', '#D1281E'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '6C', day: 6, date: '2026-12-19', slot: 'C', time: '19:00',
+        theme: 'Multimodal Verification & Taste',
+        title: 'Throw away 90%',
+        template: 'T7', templateName: 'Permission Slip',
+        emotion: 'Defiance',
+        sourceCreator: '@rileybrownai',
+        ideaLabel: 'Idea 3 · Stamp Badge Statement',
+        snag: 'One thumbnail survives',
+        caption: `Normalize throwing away 90% of what your AI generates.
+
+Volume is free now. The internet is drowning in average drafts written by people too polite to hit delete.
+
+Your edge isn't how fast you generate. It's how high your floor is.`,
+        prompt: `Stamp-style poster, portrait 4:5 (1080x1350), cream paper (#F3EBDD) with subtle grain. Top-left, tiny mono: “VOLUME IS FREE NOW.” Headline below in heavy grotesque (Bricolage Grotesque ExtraBold), ink, two lines: “Normalize throwing” / “away 90%.” with “90%” on a red (#D1281E) highlight block, cream text. Center: a 5×2 grid of ten generic flat thumbnails (colored rectangles with simple icons: sun, hill, face-less figure, chart, cup). Nine are desaturated with thin diagonal strike lines; one is in full color with a thin gold border and a tiny check mark. A giant rotated rubber stamp “DELETED” in red ink (#D1281E) with ink-bleed and uneven edges lies across the nine, tilted about -8 degrees. Footer in DM Mono caps: “YOUR EDGE ISN’T HOW FAST YOU GENERATE. IT’S HOW HIGH YOUR FLOOR IS.” Tiny “@yourhandle” top-right. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#F3EBDD', '#D1281E', '#1E1E1B'],
+        status: 'Ready', posted: false, notes: ''
+      },
+
+      // DAY 7 — Sun Dec 20, 2026
+      {
+        id: '7A', day: 7, date: '2026-12-20', slot: 'A', time: '09:00',
+        theme: 'Strategy, Leverage & Execution',
+        title: 'Tool tourism',
+        template: 'T1', templateName: 'Pattern Report',
+        emotion: 'Anxiety',
+        sourceCreator: 'Synthesis',
+        ideaLabel: 'Idea 23 · Calendar Strip',
+        snag: 'SHIPPED: 0',
+        caption: `A pattern I've noticed in people waiting for the "perfect" AI stack:
+
+They test every new model launch on Friday. Redesign their Notion dashboard on Saturday. Ship zero finished assets by Sunday.
+
+Tool tourism feels like progress. Output is the only scoreboard.`,
+        prompt: `Passport-style editorial poster, portrait 4:5 (1080x1350), pale butter-cream background (#F7F0D2) with fine grain. Headline top-left in heavy grotesque (Bricolage Grotesque ExtraBold), ink, two lines: “Tool tourism” / “feels like progress.” with “progress.” in italic serif (Instrument Serif Italic). Center: three tall day columns with thin ink borders, headed “FRI”, “SAT”, “SUN” in DM Mono. FRI: a round teal passport stamp “NEW MODEL TESTED” with five tiny model-chip icons. SAT: a round pink passport stamp “NOTION REDESIGNED” with a tiny grid icon. SUN: a large rectangular red (#D1281E) stamp “SHIPPED: 0” next to an empty checkbox. Stamps overlap the column borders slightly, with ink-bleed texture. Footer in DM Mono caps: “OUTPUT IS THE ONLY SCOREBOARD.” Tiny “@yourhandle” top-right. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#F7F0D2', '#3F7F86', '#D1281E'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '7B', day: 7, date: '2026-12-20', slot: 'B', time: '13:30',
+        theme: 'Strategy, Leverage & Execution',
+        title: 'Dangerous in 14 days',
+        template: 'T9', templateName: 'Compression Claim',
+        emotion: 'Awe',
+        sourceCreator: 'Synthesis',
+        ideaLabel: 'Idea 1 · Marker-Scribble Question',
+        snag: 'The blue marker under “14 days.”',
+        caption: `You can become dangerous with any AI workflow in 14 days.
+
+Not an expert. Dangerous.
+
+Pick one painful bottleneck you hit every week, automate it with one persistent agent, and refuse to touch another shiny tool until it saves you five hours.`,
+        prompt: `Minimal black typographic poster, portrait 3:4 or 4:5 (1080x1350), pure black background (#000000). Top-left, tiny pale-gray text “@yourhandle”. The top two-thirds is empty negative space. Anchored bottom-left, a headline in four lines of light-weight neo-grotesque (Inter Light or Helvetica Now style) in pale lavender-gray (#9C9CB8), about 96px: “You can become” / “dangerous with any” / “AI workflow” / “in 14 days.” A thick, imperfect, hand-drawn electric-blue (#1F2BFF) marker underline sweeps beneath “in 14 days.”, overshooting the text slightly. Below it, two small lines in white: “Not an expert. Dangerous.” / “One bottleneck. One persistent agent.” Quiet, confident, huge margins. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#000000', '#9C9CB8', '#1F2BFF'],
+        status: 'Ready', posted: false, notes: ''
+      },
+      {
+        id: '7C', day: 7, date: '2026-12-20', slot: 'C', time: '19:00',
+        theme: 'Strategy, Leverage & Execution',
+        title: 'Panic gets views',
+        template: 'T3', templateName: 'Crowd-Thins',
+        emotion: 'Defiance',
+        sourceCreator: 'Synthesis',
+        ideaLabel: 'Idea 28 · Torn-Paper Split',
+        snag: 'The calm half beside the noisy half',
+        caption: `Every time a new model drops, half your timeline panics about being replaced.
+
+The other half connects it to their stack, cuts a 4-hour task to 10 minutes, and moves on quietly.
+
+Panic gets views. Leverage buys your week back.`,
+        prompt: `Split-composition collage poster, portrait 4:5 (1080x1350), divided down the middle by a rough torn-paper edge. LEFT half: chaos. Overlapping torn newsprint strips in gray and cream with halftone dots, tilted at different angles, carrying black and red headline fragments in heavy condensed caps: “REPLACED?!”, “NEW MODEL DROPS”, “PANIC”, “EVERYTHING CHANGES”, with a tiny label in the corner “HALF YOUR TIMELINE”. RIGHT half: calm. A clean pale cream field (#F4EDDC) with a huge ink numeral line “4 hrs → 10 min” in heavy grotesque (Bricolage Grotesque ExtraBold) and a tiny mono label under it, “CONNECTED IT TO THEIR STACK. MOVED ON.”, with a tiny label in the corner “THE OTHER HALF”. A bottom caption bar spanning both halves in heavy caps: left “PANIC GETS VIEWS.” (red) and right “LEVERAGE BUYS YOUR WEEK BACK.” (ink). Tiny “@yourhandle” top-right on the calm half. Readable at thumbnail size. Spell every word exactly as written. No extra text, no logos, no watermark, no real people.`,
+        factFlag: '',
+        swatches: ['#F4EDDC', '#D1281E', '#1E1E1B'],
+        status: 'Ready', posted: false, notes: ''
+      }
+    ];
+
+    const SCROLL_STOP_CHECKS = [
+      { id: 'c1', text: 'Is the headline readable at 25% thumbnail zoom?' },
+      { id: 'c2', text: 'Is there exactly one focal point?' },
+      { id: 'c3', text: 'Is there a Snag (gap, highlight, empty box, cliff)?' },
+      { id: 'c4', text: 'Does the image show the mechanism as an object?' },
+      { id: 'c5', text: 'Does every number match Section 0 fact checks?' },
+      { id: 'c6', text: 'Did you replace @yourhandle before generating?' }
+    ];
+
+    const BENCH_IDEAS = [
+      '#4 Dashed-Rule Swipe Card',
+      '#11 Coffee-Guide Schematic',
+      '#12 Minimal Hero-Object',
+      '#15 Sticker-Chip Typography',
+      '#16 Viewfinder-Corner Card',
+      '#18 Surreal Cutout Collage',
+      '#20 Price-Tag Flip',
+      '#21 Terminal Window Card',
+      '#30 Loop & Echo Diagram'
+    ];
+
+    const WEEK_DATES = [
+      { day: 1, date: '2026-12-14', dow: 'Mon', num: '14' },
+      { day: 2, date: '2026-12-15', dow: 'Tue', num: '15' },
+      { day: 3, date: '2026-12-16', dow: 'Wed', num: '16' },
+      { day: 4, date: '2026-12-17', dow: 'Thu', num: '17' },
+      { day: 5, date: '2026-12-18', dow: 'Fri', num: '18' },
+      { day: 6, date: '2026-12-19', dow: 'Sat', num: '19' },
+      { day: 7, date: '2026-12-20', dow: 'Sun', num: '20' }
+    ];
+
+    const STORAGE_KEY = 'postflow_week2_v1';
+
+    let state = {
+      tab: 'today',
+      selectedDate: '2026-12-14',
+      handle: '@yourhandle',
+      posts: JSON.parse(JSON.stringify(INITIAL_POSTS)),
+      calendarFilter: 'All',
+      promptFilter: 'All',
+      promptSearch: '',
+      checks: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved.posts) && saved.posts.length) state.posts = saved.posts;
+          if (typeof saved.handle === 'string' && saved.handle.trim()) state.handle = saved.handle.trim();
+          if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
+          if (typeof saved.selectedDate === 'string') state.selectedDate = saved.selectedDate;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          posts: state.posts,
+          handle: state.handle,
+          checks: state.checks,
+          selectedDate: state.selectedDate
+        }));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function countWords(text) {
+      return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    function resolvePrompt(promptText) {
+      const h = state.handle && state.handle.trim() ? state.handle.trim() : '@yourhandle';
+      const normalized = h.startsWith('@') ? h : '@' + h;
+      return String(promptText || '').replace(/@yourhandle/g, normalized);
+    }
+
+    function slotMeta(slot) {
+      if (slot === 'A') return { label: 'Morning', time: '09:00', bg: '#FFF1CC', color: '#7A5100', dot: '#F7B733' };
+      if (slot === 'B') return { label: 'Midday', time: '13:30', bg: '#D7EFE5', color: '#134B3E', dot: '#1A5649' };
+      return { label: 'Evening', time: '19:00', bg: '#E8E0F8', color: '#473676', dot: '#6E56B0' };
+    }
+
+    function formatShortDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Press Ctrl+C to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function switchIconSvg(checked) {
+      return checked
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+        : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    }
+
+    function renderSwitch(id, checked, label) {
+      return `<button type="button" class="m3-switch" role="switch" aria-checked="${checked}" aria-label="${escapeHtml(label)}" data-toggle-posted="${escapeHtml(id)}"><span class="m3-switch-thumb">${switchIconSvg(checked)}</span></button>`;
+    }
+
+    function renderPostCard(post, compact = false) {
+      const sm = slotMeta(post.slot);
+      const wc = countWords(post.caption);
+      const firstLine = post.caption.split('\n').filter(Boolean)[0] || '';
+      const hasFlag = Boolean(post.factFlag);
+
+      return `
+        <article class="m3-card p-4 sm:p-5 flex flex-col gap-3.5 ${post.posted ? 'opacity-80' : ''}">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold" style="background:${sm.bg};color:${sm.color}">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${sm.dot}"></span>
+                ${sm.label} · ${post.time || sm.time}
+              </span>
+              <span class="font-mono-dm text-[11px] font-medium px-2 py-1 rounded-full bg-[#F3F3EE] text-[#5C6158]">${escapeHtml(post.template)}</span>
+              <span class="text-[11px] font-semibold px-2 py-1 rounded-full bg-[#F3F3EE] text-[#141512]">${escapeHtml(post.emotion)}</span>
+              ${hasFlag ? `<span class="text-[11px] font-bold px-2 py-1 rounded-full bg-[#FCE6E2] text-[#B43222]" title="Section 0 fact flag">Fact Check</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#5C6158] hidden sm:inline">${post.posted ? 'Posted' : 'Done?'}</span>
+              ${renderSwitch(post.id, post.posted, `Mark ${post.id} posted`)}
+            </div>
+          </div>
+
+          <button type="button" class="text-left cursor-pointer group" data-open-post="${escapeHtml(post.id)}">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-[17px] font-extrabold text-[#141512] group-hover:text-[#1A5649] transition leading-snug">
+                ${escapeHtml(post.title)}
+              </h3>
+              <span class="font-mono-dm text-[11px] text-[#5C6158] shrink-0">${wc}w</span>
+            </div>
+            <p class="mt-1.5 text-[14px] text-[#3B3F38] leading-relaxed ${compact ? 'line-clamp-2' : 'whitespace-pre-line'}">${escapeHtml(compact ? firstLine : post.caption)}</p>
+          </button>
+
+          ${post.swatches && post.swatches.length ? `
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-black/5">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex -space-x-1">
+                ${post.swatches.map(hex => `<span class="w-4 h-4 rounded-full border border-white shadow-sm" style="background:${escapeHtml(hex)}"></span>`).join('')}
+              </div>
+              <span class="text-[11px] font-medium text-[#5C6158] truncate">${escapeHtml(post.ideaLabel || 'Custom Visual')}</span>
+            </div>
+            <span class="font-mono-dm text-[11px] text-[#5C6158] shrink-0">${escapeHtml(post.id)}</span>
+          </div>` : ''}
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-copy-caption="${escapeHtml(post.id)}" class="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1.5 rounded-full bg-[#141512] text-white text-xs font-bold py-2.5 px-3.5 hover:bg-[#2A2C26] active:scale-[0.98] transition cursor-pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              Copy Post
+            </button>
+            <button type="button" data-copy-prompt="${escapeHtml(post.id)}" class="flex-1 min-w-[118px] inline-flex items-center justify-center gap-1.5 rounded-full bg-[#E5F4ED] text-[#1A5649] text-xs font-bold py-2.5 px-3.5 hover:bg-[#D2EDE2] active:scale-[0.98] transition cursor-pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              Copy Prompt
+            </button>
+            <button type="button" data-open-post="${escapeHtml(post.id)}" class="inline-flex items-center justify-center rounded-full bg-[#F3F3EE] text-[#141512] w-9 h-9 hover:bg-[#E4E7DF] cursor-pointer" aria-label="Open details" title="View details & reschedule">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTodayView() {
+      const total = state.posts.length;
+      const postedCount = state.posts.filter(p => p.posted).length;
+      const pct = total ? Math.round((postedCount / total) * 100) : 0;
+      const dayPosts = state.posts
+        .filter(p => p.date === state.selectedDate)
+        .sort((a, b) => a.slot.localeCompare(b.slot));
+      const dayDone = dayPosts.filter(p => p.posted).length;
+      const flaggedCount = state.posts.filter(p => Boolean(p.factFlag)).length;
+      const selectedMeta = WEEK_DATES.find(w => w.date === state.selectedDate);
+      const dayHeading = selectedMeta ? `Day ${selectedMeta.day} · ${formatShortDate(state.selectedDate)}` : formatShortDate(state.selectedDate);
+      const dayTheme = dayPosts[0] ? dayPosts[0].theme : 'Custom Schedule';
+
+      return `
+        <div class="space-y-5 view-enter">
+          <!-- Week Pill Date Strip (ref image_0a3829 + image_0a380b) -->
+          <section class="m3-card p-3.5 sm:p-4">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#5C6158]">Week 2 Queue</span>
+              <span class="font-mono-dm text-xs text-[#1A5649] font-medium">${postedCount}/${total} posted</span>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 snap-x">
+              ${WEEK_DATES.map(w => {
+                const isSelected = w.date === state.selectedDate;
+                const dPosts = state.posts.filter(p => p.date === w.date);
+                const dPosted = dPosts.filter(p => p.posted).length;
+                const allDone = dPosts.length > 0 && dPosted === dPosts.length;
+                return `
+                  <button type="button" data-select-date="${w.date}" class="snap-start flex-1 min-w-[54px] flex flex-col items-center gap-1 py-2.5 px-2 rounded-full transition cursor-pointer ${isSelected ? 'bg-[#E2FB63] text-[#141512] shadow-sm' : 'bg-[#F6F6F2] text-[#5C6158] hover:bg-[#ECEEE7]'}">
+                    <span class="text-[11px] font-semibold">${w.dow}</span>
+                    <span class="text-[15px] font-extrabold leading-none ${isSelected ? 'text-[#141512]' : 'text-[#141512]'}">${w.num}</span>
+                    <span class="flex items-center gap-0.5 mt-0.5">
+                      ${dPosts.length === 0 ? '<span class="w-1 h-1 rounded-full bg-black/15"></span>' :
+                        dPosts.slice(0,3).map(p => `<span class="w-1.5 h-1.5 rounded-full" style="background:${p.posted ? '#1A5649' : (allDone ? '#1A5649' : slotMeta(p.slot).dot)};opacity:${p.posted ? 1 : 0.65}"></span>`).join('')}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Bento Hero Row (ref image_0a380b electric lime + compact dark card) -->
+          <section class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-8 rounded-[28px] p-5 sm:p-6 flex flex-col justify-between gap-4 border border-black/5" style="background:var(--lime)">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="inline-block font-mono-dm text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/80 text-[#141512] mb-2.5">${escapeHtml(dayHeading)}</span>
+                  <h2 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#141512] leading-tight">
+                    ${escapeHtml(dayTheme)}
+                  </h2>
+                </div>
+                <button type="button" data-goto-tab="calendar" class="w-10 h-10 rounded-full bg-[#141512] text-white flex items-center justify-center shrink-0 hover:bg-[#2B2D28] cursor-pointer" title="Open full calendar">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" x2="17" y1="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                </button>
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-xs font-bold text-[#141512] mb-1.5">
+                  <span>Daily Progress · ${dayDone}/${dayPosts.length} posted</span>
+                  <span class="font-mono-dm">${pct}% week</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-black/10 overflow-hidden">
+                  <div class="h-full rounded-full bg-[#141512] transition-all duration-500" style="width:${Math.max(4, pct)}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-4 rounded-[28px] p-5 bg-[#141512] text-white flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-white/70">Total Queue</span>
+                <span class="font-mono-dm text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-[#E2FB63]">3/day</span>
+              </div>
+              <div>
+                <div class="text-4xl font-extrabold tracking-tight leading-none">${total - postedCount}</div>
+                <p class="text-xs text-white/65 mt-1.5">posts left to ship · ${flaggedCount} prompt fact checks</p>
+              </div>
+              <button type="button" data-goto-tab="prompts" class="self-start inline-flex items-center gap-1.5 text-xs font-bold text-[#E2FB63] hover:underline cursor-pointer">
+                Review fact-flagged prompts →
+              </button>
+            </div>
+          </section>
+
+          <!-- Day Post Stack -->
+          <section class="space-y-3.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#5C6158]">Scheduled Slots (${dayPosts.length})</h3>
+              <button type="button" data-open-add="${state.selectedDate}" class="text-xs font-bold text-[#1A5649] hover:underline cursor-pointer">+ Add slot</button>
+            </div>
+            ${dayPosts.length === 0 ? `
+              <div class="m3-card p-8 text-center">
+                <p class="text-base font-bold text-[#141512]">No posts scheduled on this date</p>
+                <p class="text-sm text-[#5C6158] mt-1">Tap the amber + button to schedule a post here.</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${dayPosts.map(p => renderPostCard(p, false)).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCalendarView() {
+      // December 2026 starts on Tuesday (index 2 if Sun=0)
+      const firstDow = 2; // Dec 1, 2026 is Tuesday
+      const daysInDec = 31;
+      const cells = [];
+      for (let i = 0; i < firstDow; i++) cells.push(null);
+      for (let d = 1; d <= daysInDec; d++) {
+        cells.push(`2026-12-${String(d).padStart(2, '0')}`);
+      }
+
+      const filters = ['All', 'Ready', 'Scheduled', 'Posted', 'Fact-Flag'];
+      const filteredPosts = state.posts.filter(p => {
+        if (state.calendarFilter === 'All') return true;
+        if (state.calendarFilter === 'Posted') return p.posted;
+        if (state.calendarFilter === 'Fact-Flag') return Boolean(p.factFlag);
+        if (state.calendarFilter === 'Ready') return !p.posted && p.status === 'Ready';
+        if (state.calendarFilter === 'Scheduled') return !p.posted && p.status === 'Scheduled';
+        return true;
+      }).sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot));
+
+      return `
+        <div class="space-y-5 view-enter">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Month Grid Card -->
+            <section class="lg:col-span-7 m3-card p-4 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-xl font-extrabold text-[#141512]">December 2026</h2>
+                  <p class="text-xs text-[#5C6158] mt-0.5">Tap any date to inspect or add posts</p>
+                </div>
+                <span class="font-mono-dm text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#E5F4ED] text-[#1A5649]">Active: Dec 14–20</span>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1.5 text-center mb-2">
+                ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="text-[11px] font-bold text-[#5C6158] py-1">${d}</div>`).join('')}
+              </div>
+
+              <div class="grid grid-cols-7 gap-1.5">
+                ${cells.map(iso => {
+                  if (!iso) return `<div class="aspect-square"></div>`;
+                  const dayNum = Number(iso.split('-')[2]);
+                  const dPosts = state.posts.filter(p => p.date === iso);
+                  const isSelected = iso === state.selectedDate;
+                  const isToday = iso === '2026-12-13';
+                  const isWeek2 = iso >= '2026-12-14' && iso <= '2026-12-20';
+                  return `
+                    <button type="button" data-select-date-cal="${iso}" class="aspect-square rounded-2xl p-1 flex flex-col items-center justify-center gap-1 transition cursor-pointer border ${isSelected ? 'bg-[#E2FB63] border-[#141512]/20 text-[#141512] shadow-sm' : isToday ? 'bg-[#141512] text-white border-[#141512]' : isWeek2 ? 'bg-[#F5F8F6] border-[#1A5649]/15 text-[#141512] hover:bg-[#E5F4ED]' : 'bg-white border-black/5 text-[#5C6158] hover:bg-[#F3F3EE]'}">
+                      <span class="text-xs sm:text-sm font-bold leading-none">${dayNum}</span>
+                      <span class="flex items-center gap-0.5 h-1.5">
+                        ${dPosts.slice(0, 3).map(p => `<span class="w-1.5 h-1.5 rounded-full" style="background:${p.posted ? '#1A5649' : slotMeta(p.slot).dot}"></span>`).join('')}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4 mt-4 pt-3 border-t border-black/5 text-[11px] font-semibold text-[#5C6158]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F7B733]"></span>Morning</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#1A5649]"></span>Midday / Posted</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#6E56B0]"></span>Evening</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#141512]"></span>Today (Dec 13)</span>
+              </div>
+            </section>
+
+            <!-- Selected Date Quick Agenda -->
+            <section class="lg:col-span-5 m3-card p-4 sm:p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-mono-dm text-[11px] text-[#5C6158]">SELECTED DAY</span>
+                  <h3 class="text-lg font-extrabold text-[#141512]">${formatShortDate(state.selectedDate)}</h3>
+                </div>
+                <button type="button" data-open-add="${state.selectedDate}" class="rounded-full bg-[#E2FB63] text-[#141512] text-xs font-extrabold px-3.5 py-2 cursor-pointer hover:brightness-95 transition">+ Add</button>
+              </div>
+              <div class="space-y-2.5 flex-1">
+                ${state.posts.filter(p => p.date === state.selectedDate).sort((a,b) => a.slot.localeCompare(b.slot)).map(p => {
+                  const sm = slotMeta(p.slot);
+                  return `
+                    <div class="rounded-2xl bg-[#F5F6F2] p-3.5 flex items-center justify-between gap-3">
+                      <button type="button" class="text-left min-w-0 flex-1 cursor-pointer" data-open-post="${escapeHtml(p.id)}">
+                        <div class="flex items-center gap-2 mb-1">
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${sm.bg};color:${sm.color}">${sm.label} · ${p.time || sm.time}</span>
+                          <span class="font-mono-dm text-[10px] text-[#5C6158]">${escapeHtml(p.id)}</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#141512] truncate">${escapeHtml(p.title)}</p>
+                      </button>
+                      ${renderSwitch(p.id, p.posted, `Toggle ${p.id}`)}
+                    </div>
+                  `;
+                }).join('') || `<p class="text-sm text-[#5C6158] py-6 text-center">No posts scheduled for this day.</p>`}
+              </div>
+            </section>
+          </div>
+
+          <!-- Full Filtered Timeline List -->
+          <section class="space-y-3">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${filters.map(f => `<button type="button" data-cal-filter="${f}" class="filter-chip ${state.calendarFilter === f ? 'active' : ''}">${f}</button>`).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filteredPosts.map(p => renderPostCard(p, true)).join('') || `
+                <div class="m3-card p-8 text-center col-span-full">
+                  <p class="text-sm font-semibold text-[#5C6158]">No posts match this filter.</p>
+                </div>
+              `}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPromptsView() {
+      const filters = ['All', 'Fact-Flagged', 'Awe', 'Anxiety', 'Defiance', 'Amusement'];
+      const q = state.promptSearch.trim().toLowerCase();
+
+      const items = state.posts.filter(p => {
+        if (state.promptFilter === 'Fact-Flagged' && !p.factFlag) return false;
+        if (['Awe', 'Anxiety', 'Defiance', 'Amusement'].includes(state.promptFilter) && p.emotion !== state.promptFilter) return false;
+        if (q) {
+          const hay = `${p.id} ${p.title} ${p.theme} ${p.ideaLabel} ${p.prompt} ${p.template}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-4 view-enter">
+          <!-- Search & @handle bar -->
+          <section class="m3-card p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C6158]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="promptSearchInput" type="search" value="${escapeHtml(state.promptSearch)}" placeholder="Search 21 prompts, ideas, or hex codes..." class="w-full rounded-full bg-[#F3F3EE] pl-10 pr-4 py-2.5 text-sm font-medium text-[#141512] focus:outline-none focus:ring-2 focus:ring-[#1A5649]" />
+              </div>
+              <button type="button" id="copyAllPromptsBtn" class="rounded-full bg-[#1A5649] text-white text-xs font-bold px-5 py-2.5 hover:bg-[#134137] cursor-pointer whitespace-nowrap">
+                Copy Filtered (${items.length})
+              </button>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              ${filters.map(f => `<button type="button" data-prompt-filter="${f}" class="filter-chip lime ${state.promptFilter === f ? 'active' : ''}">${f}</button>`).join('')}
+            </div>
+          </section>
+
+          <!-- Prompt Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map(p => {
+              const resolved = resolvePrompt(p.prompt || 'Add an image prompt for this post.');
+              return `
+                <article class="m3-card p-4 sm:p-5 flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span class="font-mono-dm text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#141512] text-[#E2FB63]">${escapeHtml(p.id)}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F3F3EE] text-[#141512]">${escapeHtml(p.template)}</span>
+                        ${p.factFlag ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FCE6E2] text-[#B43222]">Fact Flag</span>` : ''}
+                      </div>
+                      <h3 class="text-base font-extrabold text-[#141512]">${escapeHtml(p.title)}</h3>
+                      <p class="text-xs text-[#5C6158] mt-0.5">${escapeHtml(p.ideaLabel || '')} · Snag: ${escapeHtml(p.snag || '—')}</p>
+                    </div>
+                    <div class="flex -space-x-1 shrink-0 pt-1">
+                      ${(p.swatches || []).map(hex => `<span class="w-4 h-4 rounded-full border border-white shadow-sm" style="background:${escapeHtml(hex)}" title="${escapeHtml(hex)}"></span>`).join('')}
+                    </div>
+                  </div>
+
+                  ${p.factFlag ? `
+                    <div class="rounded-2xl bg-[#FCE6E2] px-3 py-2 text-[12px] text-[#8A2317] leading-snug font-medium">
+                      <strong>Fact note:</strong> ${escapeHtml(p.factFlag)}
+                    </div>
+                  ` : ''}
+
+                  <div class="rounded-2xl bg-[#F5F6F2] p-3 font-mono-dm text-[11.5px] leading-relaxed text-[#252822] max-h-40 overflow-y-auto">
+                    ${escapeHtml(resolved)}
+                  </div>
+
+                  <div class="flex items-center gap-2 mt-auto pt-1">
+                    <button type="button" data-copy-prompt="${escapeHtml(p.id)}" class="flex-1 rounded-full bg-[#E5F4ED] text-[#1A5649] text-xs font-bold py-2.5 px-4 hover:bg-[#D2EDE2] cursor-pointer">
+                      Copy Prompt (${escapeHtml(state.handle)})
+                    </button>
+                    <button type="button" data-open-post="${escapeHtml(p.id)}" class="rounded-full bg-[#F3F3EE] text-[#141512] text-xs font-bold py-2.5 px-3.5 hover:bg-[#E4E7DF] cursor-pointer">
+                      Post
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInsightsView() {
+      const total = state.posts.length || 1;
+      const postedCount = state.posts.filter(p => p.posted).length;
+      const emotions = [
+        { key: 'Defiance', color: '#1A5649', text: '#FFFFFF' },
+        { key: 'Awe', color: '#F7B733', text: '#141512' },
+        { key: 'Anxiety', color: '#5A3A2E', text: '#FFFFFF' },
+        { key: 'Amusement', color: '#7D9833', text: '#FFFFFF' }
+      ].map(e => {
+        const count = state.posts.filter(p => p.emotion === e.key).length;
+        return { ...e, count, pct: Math.round((count / total) * 100) };
+      });
+
+      const templateCounts = {};
+      state.posts.forEach(p => { templateCounts[p.template] = (templateCounts[p.template] || 0) + 1; });
+      const topTemplates = Object.entries(templateCounts).sort((a, b) => b[1] - a[1]);
+
+      const checksDone = SCROLL_STOP_CHECKS.filter(c => state.checks[c.id]).length;
+
+      return `
+        <div class="space-y-5 view-enter">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- Hero Metric Card (ref image_0a3829) -->
+            <section class="md:col-span-5 m3-card p-6 flex flex-col items-center justify-center text-center">
+              <span class="font-mono-dm text-[11px] font-medium uppercase tracking-wider text-[#5C6158]">Week 2 Completion</span>
+              <div class="text-6xl font-extrabold tracking-tight text-[#141512] my-2">${postedCount}<span class="text-2xl text-[#5C6158]">/${state.posts.length}</span></div>
+              <p class="text-sm text-[#5C6158] max-w-[240px]">Short text posts built on the Dan Koe × STEPPS 5-beat arc.</p>
+              <div class="mt-5 flex flex-wrap justify-center gap-2">
+                <button id="exportJsonBtn" type="button" class="rounded-full bg-[#141512] text-white text-xs font-bold px-4 py-2.5 cursor-pointer hover:bg-[#2B2D28]">Export JSON</button>
+                <button id="resetDemoBtn" type="button" class="rounded-full bg-[#F3F3EE] text-[#141512] text-xs font-bold px-4 py-2.5 cursor-pointer hover:bg-[#E5E7E0]">Reset Default</button>
+              </div>
+            </section>
+
+            <!-- Vertical Pill Emotion Bar Chart (directly echoing ref image_0a3829!) -->
+            <section class="md:col-span-7 m3-card p-5 sm:p-6">
+              <div class="mb-4">
+                <h2 class="text-lg font-extrabold text-[#141512]">Emotion Dial Mix</h2>
+                <p class="text-xs text-[#5C6158]">High-arousal balance across all ${state.posts.length} posts</p>
+              </div>
+              <div class="grid grid-cols-4 gap-3 sm:gap-5 items-end">
+                ${emotions.map(e => `
+                  <div class="flex flex-col items-center gap-2">
+                    <div class="pill-bar-track">
+                      <div class="pill-bar-fill" style="height:${Math.max(18, e.pct * 2.1)}%;background:${e.color};color:${e.text}">
+                        ${e.pct}%
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold text-[#141512]">${e.key}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- Scroll-Stop Pre-Flight Checklist -->
+            <section class="md:col-span-6 m3-card p-5 sm:p-6 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-extrabold text-[#141512]">Scroll-Stop Pre-Flight</h2>
+                  <p class="text-xs text-[#5C6158]">30-second image check before posting</p>
+                </div>
+                <span class="font-mono-dm text-xs font-bold px-2.5 py-1 rounded-full bg-[#E2FB63] text-[#141512]">${checksDone}/${SCROLL_STOP_CHECKS.length}</span>
+              </div>
+              <div class="space-y-2">
+                ${SCROLL_STOP_CHECKS.map(c => {
+                  const done = Boolean(state.checks[c.id]);
+                  return `
+                    <button type="button" data-toggle-check="${c.id}" class="w-full flex items-center gap-3 rounded-2xl p-3 text-left transition cursor-pointer ${done ? 'bg-[#E5F4ED]' : 'bg-[#F5F6F2] hover:bg-[#ECEEE8]'}">
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-[#1A5649] text-white' : 'bg-white border border-black/15'}">
+                        ${done ? switchIconSvg(true) : ''}
+                      </span>
+                      <span class="text-sm font-medium ${done ? 'text-[#134B3E] line-through opacity-80' : 'text-[#141512]'}">${escapeHtml(c.text)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Templates & Bench Ideas -->
+            <section class="md:col-span-6 space-y-4">
+              <div class="m3-card p-5 sm:p-6">
+                <h2 class="text-lg font-extrabold text-[#141512] mb-3">Templates in Rotation</h2>
+                <div class="flex flex-wrap gap-2">
+                  ${topTemplates.map(([tpl, count]) => `
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F3F3EE] px-3 py-1.5 text-xs font-bold text-[#141512]">
+                      <span class="font-mono-dm text-[#1A5649]">${escapeHtml(tpl)}</span>
+                      <span class="text-[#5C6158]">×${count}</span>
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="m3-card p-5 sm:p-6 bg-[#E5F4ED] border-[#1A5649]/10">
+                <h2 class="text-base font-extrabold text-[#134B3E] mb-2">Bench for Week 3</h2>
+                <p class="text-xs text-[#2B594D] mb-3">9 unused design mechanics ready for your next batch:</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${BENCH_IDEAS.map(b => `<span class="text-[11px] font-semibold bg-white/80 text-[#134B3E] rounded-full px-2.5 py-1">${escapeHtml(b)}</span>`).join('')}
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDetailModal(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      const sm = slotMeta(post.slot);
+      const wc = countWords(post.caption);
+      const resolvedPrompt = resolvePrompt(post.prompt || '');
+
+      const slotBadge = document.getElementById('modalSlotBadge');
+      slotBadge.textContent = `${sm.label} · ${post.time || sm.time}`;
+      slotBadge.style.background = sm.bg;
+      slotBadge.style.color = sm.color;
+      document.getElementById('modalDateBadge').textContent = `${post.id} · ${formatShortDate(post.date)}`;
+
+      const body = document.getElementById('detailModalBody');
+      body.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#141512]">${escapeHtml(post.title)}</h2>
+            <p class="text-xs text-[#5C6158] mt-1">${escapeHtml(post.theme)} · ${escapeHtml(post.template)} ${escapeHtml(post.templateName || '')} · ${escapeHtml(post.emotion)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[11px] font-bold text-[#5C6158]">${post.posted ? 'Posted' : 'Mark Posted'}</span>
+            ${renderSwitch(post.id, post.posted, 'Toggle posted')}
+          </div>
+        </div>
+
+        <!-- Caption Box -->
+        <div class="m3-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#5C6158]">X Post Copy</span>
+            <span class="font-mono-dm text-[11px] font-medium px-2 py-0.5 rounded-full ${wc >= 20 && wc <= 70 ? 'bg-[#E5F4ED] text-[#1A5649]' : 'bg-[#FFF1CC] text-[#7A5100]'}">${wc} words · ideal 20–70</span>
+          </div>
+          <p class="text-[14.5px] leading-relaxed text-[#141512] whitespace-pre-line">${escapeHtml(post.caption)}</p>
+          <button type="button" data-copy-caption="${escapeHtml(post.id)}" class="w-full rounded-full bg-[#141512] text-white text-xs font-bold py-2.5 cursor-pointer hover:bg-[#2B2D28]">Copy X Post Copy</button>
+        </div>
+
+        <!-- Fact Flag Callout -->
+        ${post.factFlag ? `
+          <div class="rounded-2xl bg-[#FCE6E2] p-3.5 text-xs text-[#8A2317] leading-relaxed font-medium">
+            <strong class="block mb-0.5">Section 0 Fact Flag</strong>
+            ${escapeHtml(post.factFlag)}
+          </div>
+        ` : ''}
+
+        <!-- Image Prompt Box -->
+        <div class="m3-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#5C6158]">Image Generation Prompt</span>
+            <div class="flex items-center gap-1">
+              ${(post.swatches || []).map(hex => `<span class="w-4 h-4 rounded-full border border-black/10" style="background:${escapeHtml(hex)}" title="${escapeHtml(hex)}"></span>`).join('')}
+            </div>
+          </div>
+          <p class="text-xs text-[#5C6158]">${escapeHtml(post.ideaLabel || '')} ${post.snag ? '· Snag: ' + escapeHtml(post.snag) : ''}</p>
+          <div class="rounded-2xl bg-[#F3F3EE] p-3 font-mono-dm text-[11.5px] leading-relaxed text-[#22251F] whitespace-pre-wrap">${escapeHtml(resolvedPrompt || 'No image prompt added yet.')}</div>
+          <div class="flex gap-2">
+            <button type="button" data-copy-prompt="${escapeHtml(post.id)}" class="flex-1 rounded-full bg-[#E5F4ED] text-[#1A5649] text-xs font-bold py-2.5 cursor-pointer hover:bg-[#D2EDE2]">Copy Prompt</button>
+            <button type="button" data-copy-both="${escapeHtml(post.id)}" class="flex-1 rounded-full bg-[#E2FB63] text-[#141512] text-xs font-bold py-2.5 cursor-pointer hover:brightness-95">Copy Both</button>
+          </div>
+        </div>
+
+        <!-- Reschedule & Status -->
+        <div class="m3-card p-4 space-y-3">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-[#5C6158]">Schedule & Status</span>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="modalDateInput" type="date" value="${post.date}" class="col-span-2 rounded-2xl bg-[#F3F3EE] px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#1A5649]" />
+            <select id="modalSlotSelect" class="rounded-2xl bg-[#F3F3EE] px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#1A5649]">
+              <option value="A" ${post.slot === 'A' ? 'selected' : ''}>Morning</option>
+              <option value="B" ${post.slot === 'B' ? 'selected' : ''}>Midday</option>
+              <option value="C" ${post.slot === 'C' ? 'selected' : ''}>Evening</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="modalStatusSelect" class="flex-1 rounded-2xl bg-[#F3F3EE] px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#1A5649]">
+              <option value="Ready" ${post.status === 'Ready' ? 'selected' : ''}>Ready</option>
+              <option value="Scheduled" ${post.status === 'Scheduled' ? 'selected' : ''}>Scheduled</option>
+              <option value="Draft" ${post.status === 'Draft' ? 'selected' : ''}>Draft</option>
+            </select>
+            <button id="saveScheduleBtn" type="button" class="rounded-full bg-[#1A5649] text-white text-xs font-bold px-5 py-2 cursor-pointer">Save</button>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C6158] mb-1">Personal Notes / Hook Variants</label>
+            <textarea id="modalNotesInput" rows="2" placeholder="Add A/B hook ideas or reminders..." class="w-full rounded-2xl bg-[#F3F3EE] px-3 py-2 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1A5649]">${escapeHtml(post.notes || '')}</textarea>
+          </div>
+          ${String(post.id).startsWith('C-') ? `
+            <button id="deleteCustomPostBtn" type="button" class="text-xs font-bold text-[#B43222] hover:underline cursor-pointer">Delete custom post</button>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.add('open');
+
+      document.getElementById('saveScheduleBtn').addEventListener('click', () => {
+        post.date = document.getElementById('modalDateInput').value || post.date;
+        post.slot = document.getElementById('modalSlotSelect').value || post.slot;
+        post.time = slotMeta(post.slot).time;
+        post.status = document.getElementById('modalStatusSelect').value || post.status;
+        post.notes = document.getElementById('modalNotesInput').value;
+        state.selectedDate = post.date;
+        saveState();
+        render();
+        openDetailModal(post.id);
+        showToast('Schedule & notes saved');
+      });
+
+      const delBtn = document.getElementById('deleteCustomPostBtn');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          state.posts = state.posts.filter(p => p.id !== post.id);
+          saveState();
+          document.getElementById('detailModal').classList.remove('open');
+          render();
+          showToast('Custom post deleted');
+        });
+      }
+    }
+
+    function render() {
+      document.getElementById('handleChipText').textContent = state.handle;
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+
+      const titles = {
+        today: 'PostFlow Studio',
+        calendar: 'Posting Calendar',
+        prompts: 'Image Prompts',
+        insights: 'Studio Insights'
+      };
+      document.getElementById('headerTitle').textContent = titles[state.tab] || 'PostFlow Studio';
+
+      const root = document.getElementById('appRoot');
+      if (state.tab === 'today') root.innerHTML = renderTodayView();
+      else if (state.tab === 'calendar') root.innerHTML = renderCalendarView();
+      else if (state.tab === 'prompts') root.innerHTML = renderPromptsView();
+      else root.innerHTML = renderInsightsView();
+
+      bindViewEvents();
+    }
+
+    function bindViewEvents() {
+      const searchInput = document.getElementById('promptSearchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', e => {
+          state.promptSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const fresh = document.getElementById('promptSearchInput');
+          if (fresh) {
+            fresh.focus();
+            fresh.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      const copyAllBtn = document.getElementById('copyAllPromptsBtn');
+      if (copyAllBtn) {
+        copyAllBtn.addEventListener('click', () => {
+          const q = state.promptSearch.trim().toLowerCase();
+          const items = state.posts.filter(p => {
+            if (state.promptFilter === 'Fact-Flagged' && !p.factFlag) return false;
+            if (['Awe', 'Anxiety', 'Defiance', 'Amusement'].includes(state.promptFilter) && p.emotion !== state.promptFilter) return false;
+            if (q && !`${p.id} ${p.title} ${p.theme} ${p.ideaLabel} ${p.prompt} ${p.template}`.toLowerCase().includes(q)) return false;
+            return true;
+          });
+          const blob = items.map(p => `[${p.id}] ${p.title}\n${resolvePrompt(p.prompt)}`).join('\n\n---\n\n');
+          copyText(blob, `Copied ${items.length} prompts`);
+        });
+      }
+
+      const exportBtn = document.getElementById('exportJsonBtn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const dataStr = JSON.stringify({ handle: state.handle, exportedAt: new Date().toISOString(), posts: state.posts }, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'postflow-week2-calendar.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON backup');
+        });
+      }
+
+      const resetBtn = document.getElementById('resetDemoBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.posts = JSON.parse(JSON.stringify(INITIAL_POSTS));
+          state.checks = {};
+          state.handle = '@yourhandle';
+          state.selectedDate = '2026-12-14';
+          saveState();
+          render();
+          showToast('Reset to original 21 posts');
+        });
+      }
+    }
+
+    // Event delegation for dynamic cards, switches, chips, and tabs
+    document.addEventListener('click', e => {
+      const tabBtn = e.target.closest('.nav-pill');
+      if (tabBtn) {
+        state.tab = tabBtn.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const gotoBtn = e.target.closest('[data-goto-tab]');
+      if (gotoBtn) {
+        state.tab = gotoBtn.dataset.gotoTab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const dayBtn = e.target.closest('[data-select-date]');
+      if (dayBtn) {
+        state.selectedDate = dayBtn.dataset.selectDate;
+        saveState();
+        render();
+        return;
+      }
+
+      const calDayBtn = e.target.closest('[data-select-date-cal]');
+      if (calDayBtn) {
+        state.selectedDate = calDayBtn.dataset.selectDateCal;
+        saveState();
+        render();
+        return;
+      }
+
+      const calFilterBtn = e.target.closest('[data-cal-filter]');
+      if (calFilterBtn) {
+        state.calendarFilter = calFilterBtn.dataset.calFilter;
+        render();
+        return;
+      }
+
+      const pFilterBtn = e.target.closest('[data-prompt-filter]');
+      if (pFilterBtn) {
+        state.promptFilter = pFilterBtn.dataset.promptFilter;
+        render();
+        return;
+      }
+
+      const togglePostedBtn = e.target.closest('[data-toggle-posted]');
+      if (togglePostedBtn) {
+        const id = togglePostedBtn.dataset.togglePosted;
+        const post = state.posts.find(p => p.id === id);
+        if (post) {
+          post.posted = !post.posted;
+          saveState();
+          render();
+          if (document.getElementById('detailModal').classList.contains('open')) {
+            openDetailModal(id);
+          }
+          showToast(post.posted ? `Marked ${id} as posted` : `Unmarked ${id}`);
+        }
+        return;
+      }
+
+      const copyCapBtn = e.target.closest('[data-copy-caption]');
+      if (copyCapBtn) {
+        const post = state.posts.find(p => p.id === copyCapBtn.dataset.copyCaption);
+        if (post) copyText(post.caption, `Copied post ${post.id}`);
+        return;
+      }
+
+      const copyPrBtn = e.target.closest('[data-copy-prompt]');
+      if (copyPrBtn) {
+        const post = state.posts.find(p => p.id === copyPrBtn.dataset.copyPrompt);
+        if (post) copyText(resolvePrompt(post.prompt), `Copied prompt ${post.id}`);
+        return;
+      }
+
+      const copyBothBtn = e.target.closest('[data-copy-both]');
+      if (copyBothBtn) {
+        const post = state.posts.find(p => p.id === copyBothBtn.dataset.copyBoth);
+        if (post) copyText(`POST:\n${post.caption}\n\nIMAGE PROMPT:\n${resolvePrompt(post.prompt)}`, `Copied post + prompt ${post.id}`);
+        return;
+      }
+
+      const openPostBtn = e.target.closest('[data-open-post]');
+      if (openPostBtn) {
+        openDetailModal(openPostBtn.dataset.openPost);
+        return;
+      }
+
+      const openAddBtn = e.target.closest('[data-open-add]');
+      if (openAddBtn) {
+        document.getElementById('newDate').value = openAddBtn.dataset.openAdd || state.selectedDate;
+        document.getElementById('addModal').classList.add('open');
+        return;
+      }
+
+      const checkBtn = e.target.closest('[data-toggle-check]');
+      if (checkBtn) {
+        const cid = checkBtn.dataset.toggleCheck;
+        state.checks[cid] = !state.checks[cid];
+        saveState();
+        render();
+        return;
+      }
+    });
+
+    // Modal controls
+    document.getElementById('closeDetailModal').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.remove('open');
+    });
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target.id === 'detailModal') e.currentTarget.classList.remove('open');
+    });
+
+    document.getElementById('fabAddPost').addEventListener('click', () => {
+      document.getElementById('newDate').value = state.selectedDate;
+      document.getElementById('addModal').classList.add('open');
+    });
+    document.getElementById('closeAddModal').addEventListener('click', () => {
+      document.getElementById('addModal').classList.remove('open');
+    });
+    document.getElementById('addModal').addEventListener('click', e => {
+      if (e.target.id === 'addModal') e.currentTarget.classList.remove('open');
+    });
+
+    document.getElementById('openHandleBtn').addEventListener('click', () => {
+      document.getElementById('handleInput').value = state.handle;
+      document.getElementById('handleModal').classList.add('open');
+    });
+    document.getElementById('closeHandleModal').addEventListener('click', () => {
+      document.getElementById('handleModal').classList.remove('open');
+    });
+    document.getElementById('handleModal').addEventListener('click', e => {
+      if (e.target.id === 'handleModal') e.currentTarget.classList.remove('open');
+    });
+    document.getElementById('saveHandleBtn').addEventListener('click', () => {
+      const raw = document.getElementById('handleInput').value.trim();
+      state.handle = raw ? (raw.startsWith('@') ? raw : '@' + raw) : '@yourhandle';
+      saveState();
+      document.getElementById('handleModal').classList.remove('open');
+      render();
+      showToast(`Handle updated to ${state.handle}`);
+    });
+
+    document.getElementById('addPostForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = document.getElementById('newDate').value || '2026-12-14';
+      const slot = document.getElementById('newSlot').value || 'A';
+      const tplRaw = document.getElementById('newTemplate').value;
+      const [tplCode, ...tplRest] = tplRaw.split(' ');
+      const newPost = {
+        id: 'C-' + String(Date.now()).slice(-4),
+        day: Number(date.split('-')[2]) || 0,
+        date,
+        slot,
+        time: slotMeta(slot).time,
+        theme: 'Custom Post',
+        title: document.getElementById('newTitle').value.trim(),
+        template: tplCode,
+        templateName: tplRest.join(' '),
+        emotion: document.getElementById('newEmotion').value,
+        sourceCreator: 'Custom',
+        ideaLabel: 'Custom Visual',
+        snag: '',
+        caption: document.getElementById('newCaption').value.trim(),
+        prompt: document.getElementById('newPrompt').value.trim() || `Clean editorial poster, portrait 4:5 (1080x1350). Tiny "${state.handle}" top-right.`,
+        factFlag: '',
+        swatches: ['#1A5649', '#E2FB63', '#F4EDDC'],
+        status: 'Scheduled',
+        posted: false,
+        notes: ''
+      };
+      state.posts.push(newPost);
+      state.selectedDate = date;
+      saveState();
+      e.target.reset();
+      document.getElementById('addModal').classList.remove('open');
+      render();
+      showToast(`Added to ${formatShortDate(date)}`);
+    });
+
+    // Boot
+    loadState();
+    render();
+  </script>
+</body>
+</html>
